@@ -63,7 +63,19 @@ python -I scripts/answer.py "Why is the denominator of the sample variance N - 1
 
 ## Evaluation
 
-_TBD: retrieval hit@k, citation correctness and out-of-scope behaviour, with the question format in `eval/template.json`. The real questions are private._
+`scripts/evaluate.py` scores a JSON file of questions with known gold pages. `eval/template.json` shows the format and runs on the sample documents; the real questions are private.
+
+```sh
+# Is a gold page in the top 1, 3 or 5? No LLM needed.
+python -I scripts/evaluate.py retrieval eval/template.json --chunks data/sample/chunks.jsonl --index index/sample
+
+# Answers from the local model, scored and written to a file with a line for a manual verdict.
+python -I scripts/evaluate.py answers eval/template.json --out data/sample/answers.md --chunks data/sample/chunks.jsonl --index index/sample --cache data/sample/llm_cache
+```
+
+The second command reports citation correctness (at least one cited page is a gold page), false refusals, refusals of out-of-scope questions, the share of claims without a citation, and whether general knowledge is labelled. Valid citations do not prove a correct answer, so correctness is judged by hand. Answers are cached, so scoring again takes seconds.
+
+_TBD: results._
 
 ## Experiments
 

@@ -35,6 +35,9 @@ OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 # Prompt and answer share this window. Ollama's 4096 default is too small for
 # five long pages plus MAX_OUTPUT_TOKENS.
 OLLAMA_NUM_CTX = 8192
+# Always the most likely next token, with a fixed seed, so reruns are comparable.
+OLLAMA_TEMPERATURE = 0
+OLLAMA_SEED = 0
 # Generation on a CPU can take minutes, and the reply arrives only when complete.
 OLLAMA_TIMEOUT_S = 1800
 
@@ -216,8 +219,8 @@ def ollama_llm(model=OLLAMA_MODEL, post=post_ollama):
             "options": {
                 "num_ctx": OLLAMA_NUM_CTX,
                 "num_predict": MAX_OUTPUT_TOKENS,
-                "temperature": 0,
-                "seed": 0,
+                "temperature": OLLAMA_TEMPERATURE,
+                "seed": OLLAMA_SEED,
             },
         })
         if reply.get("done_reason") == "length":

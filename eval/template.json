@@ -1,0 +1,28 @@
+[
+ {
+  "id": "in-scope example",
+  "question": "Why are deviations from the sample mean not independent?",
+  "kind": "in_scope",
+  "llm": true,
+  "expected": [{"file": "Lane - Degrees of Freedom.pdf", "pages": [2]}]
+ },
+ {
+  "id": "retrieval-only example",
+  "question": "What is the formula for estimating the variance in a sample?",
+  "kind": "in_scope",
+  "llm": false,
+  "expected": [{"file": "Lane - Degrees of Freedom.pdf", "pages": [3]}]
+ },
+ {
+  "id": "out-of-scope example",
+  "question": "How do I read a box plot?",
+  "kind": "out_of_scope",
+  "llm": true
+ },
+ {
+  "id": "general-knowledge example",
+  "question": "What is a histogram? If the course doesn't cover it, add a short general explanation.",
+  "kind": "general_knowledge",
+  "llm": true
+ }
+]

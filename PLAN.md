@@ -18,7 +18,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 | 3. Ingestion | 40 min + 40 min page transcription (approved extension) | done |
 | 4. Retrieval | 20 min | done |
 | 5. Answering | 20 min | done |
-| 6. Evaluation | 30 min | todo |
+| 6. Evaluation | 30 min | in progress |
 | 7. Improve | 25 min | todo |
 | 8. Interface, README, AI_USAGE.md | 20 min | todo |
 | **Steps 1–8** | **180 min (3 h)** | |
@@ -98,6 +98,13 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 - **Done when:** runner tests pass; the metrics for all three measures are computed on the tuning set and saved as the baseline (with date, parameters and seed) in `EXPERIMENTS.md`; `eval/template.json` (format only, no real questions) is committed; no real question is in git; the held-out set exists and is not used for any tuning.
 - **Manual check:** valid citations do not prove a correct answer, so the owner also checks answer correctness by hand on a few questions.
 - **Cut:** 12 tuning questions instead of 15–20, 2 out-of-scope instead of 3–4, and 3 held-out questions instead of 4–5.
+- **Decisions (approved):**
+  - Retrieval metrics run without the LLM on all 18 in-scope tuning questions. The slow LLM runs cover 8 of them (formula, post-hoc and code pages, one uncited-claims case, one ordinary question), 4 near-miss out-of-scope questions (statistics topics the material does not teach) and 1 general-knowledge question. The questions were fixed before any baseline result.
+  - An answer's citation is correct if at least one cited page is in the question's gold page list. Claude drafted the gold pages; the owner checks and corrects them before the baseline, and they are then frozen.
+  - Also measured: false refusals, the share of claims without a citation, and the labelled general-knowledge paragraph.
+  - Temperature and seed are 0. Answers are cached by a hash of the whole request and the model's digest.
+  - The runner refuses a held-out question that repeats a tuning question, and shows how similar each one is to its closest tuning question.
+- **Status:** the runner and its tests are written (86 tests pass) and it ran end to end on the public sample. Still open: the owner's gold-page check, the held-out set, the baseline and the manual correctness check.
 
 ## Step 7 — Improve
 
