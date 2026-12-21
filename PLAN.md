@@ -95,6 +95,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 - **We do together:** the 15–20 tuning questions with the correct file and page, and the 3–4 out-of-scope questions, kept in `eval/private/`. **You write alone:** a held-out set of 4–5 more questions (including 1 out-of-scope) in `eval/private/heldout/`; Claude does not see them. Claude builds the runner and the format template.
 - **How we test:** the runner prints only aggregate numbers for the held-out set. It computes hit@k (k = 1, 3, 5), citation correctness (cited file and page match the expected page or a page that contains the answer) and out-of-scope behaviour (exact refusal phrase). The runner is itself tested on a 3-question fake set with known expected scores.
 - **Done when:** runner tests pass; the metrics for all three measures are computed on the tuning set and saved as the baseline (with date, parameters and seed) in `EXPERIMENTS.md`; `eval/template.json` (format only, no real questions) is committed; no real question is in git; the held-out set exists and is not used for any tuning.
+- **Manual check:** valid citations do not prove a correct answer, so the owner also checks answer correctness by hand on a few questions.
 - **Cut:** 12 tuning questions instead of 15–20, 2 out-of-scope instead of 3–4, and 3 held-out questions instead of 4–5.
 
 ## Step 7 — Improve
