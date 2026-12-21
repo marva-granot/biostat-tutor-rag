@@ -52,7 +52,14 @@ python -I scripts/retrieve.py ask "Why is the denominator of the sample variance
 
 `retrieve.py check QUESTIONS_JSON` prints the top 5 for a list of questions for a hand check. The search refuses an index that was built from different chunks; re-run `embed_chunks.py` after re-chunking.
 
-_TBD: answering a question._
+Answer a question from the retrieved pages, with `[file, p. N]` citations that are checked against what was retrieved. The default provider is [Ollama](https://ollama.com/download), which runs the model on this machine; install it and download the model once (2.5 GB):
+
+```sh
+ollama pull qwen3:4b
+python -I scripts/answer.py "Why is the denominator of the sample variance N - 1?" --chunks data/sample/chunks.jsonl --index index/sample
+```
+
+`--model NAME` selects another local model. `--provider gemini` uses the Gemini API instead and needs `GEMINI_API_KEY` in `.env`. It sends the retrieved excerpts to Google, and on the free tier Google may use them to improve its products ([terms](https://aistudio.google.com/docs/terms)), so use it only with material you may share. Token counts and times are appended to `data/usage.jsonl`.
 
 ## Evaluation
 

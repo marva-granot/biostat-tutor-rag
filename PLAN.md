@@ -17,7 +17,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 | 2. Choose the stack | 10 min | done |
 | 3. Ingestion | 40 min + 40 min page transcription (approved extension) | done |
 | 4. Retrieval | 20 min | done |
-| 5. Answering | 20 min | todo |
+| 5. Answering | 20 min | in progress |
 | 6. Evaluation | 30 min | todo |
 | 7. Improve | 25 min | todo |
 | 8. Interface, README, AI_USAGE.md | 20 min | todo |
@@ -85,6 +85,9 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 - **How we test:** tests with a stubbed LLM check prompt assembly (chunks and question present, sources labelled). Live checks with a small set of in-scope and out-of-scope questions check three things: citations point to chunks that were actually retrieved; the out-of-scope answer starts with "This isn't in the course material"; any general-knowledge part is labelled as not from the material. The estimated API cost is shown before the first paid call and token use is logged.
 - **Done when:** stubbed tests pass; on the live check set, 100% of cited file/page pairs exist in the retrieved chunks, and every out-of-scope question triggers the exact phrase; cost estimate and actual token use are in the report.
 - **Cut:** drop the "general knowledge, labelled" branch and only refuse.
+- **Deviation (approved):** a local Ollama backend (`qwen3:4b`) was added next to Gemini and is the default, because Gemini's free tier may use submitted text to improve Google's products (https://aistudio.google.com/docs/terms). Gemini has not been called.
+- **Result so far:** 65 unit tests pass. One live question on the public-domain sample with `qwen3:4b` on the CPU: 762 prompt and 1,247 output tokens (thinking included) in 268 s with about 0.5 GB of RAM free; every cited page was retrieved, but the explanation mixed up the known-mean and estimated-mean cases.
+- **Still open:** the choice of provider and model, and the live check set (in-scope and out-of-scope questions).
 
 ## Step 6 — Evaluation
 
