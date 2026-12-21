@@ -17,7 +17,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 | 2. Choose the stack | 10 min | done |
 | 3. Ingestion | 40 min + 40 min page transcription (approved extension) | done |
 | 4. Retrieval | 20 min | done |
-| 5. Answering | 20 min | in progress |
+| 5. Answering | 20 min | done |
 | 6. Evaluation | 30 min | todo |
 | 7. Improve | 25 min | todo |
 | 8. Interface, README, AI_USAGE.md | 20 min | todo |
@@ -85,9 +85,10 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 - **How we test:** tests with a stubbed LLM check prompt assembly (chunks and question present, sources labelled). Live checks with a small set of in-scope and out-of-scope questions check three things: citations point to chunks that were actually retrieved; the out-of-scope answer starts with "This isn't in the course material"; any general-knowledge part is labelled as not from the material. The estimated API cost is shown before the first paid call and token use is logged.
 - **Done when:** stubbed tests pass; on the live check set, 100% of cited file/page pairs exist in the retrieved chunks, and every out-of-scope question triggers the exact phrase; cost estimate and actual token use are in the report.
 - **Cut:** drop the "general knowledge, labelled" branch and only refuse.
-- **Deviation (approved):** a local Ollama backend (`qwen3:4b`) was added next to Gemini and is the default, because Gemini's free tier may use submitted text to improve Google's products (https://aistudio.google.com/docs/terms). Gemini has not been called.
-- **Result so far:** 65 unit tests pass. One live question on the public-domain sample with `qwen3:4b` on the CPU: 762 prompt and 1,247 output tokens (thinking included) in 268 s with about 0.5 GB of RAM free; every cited page was retrieved, but the explanation mixed up the known-mean and estimated-mean cases.
-- **Still open:** the choice of provider and model, and the live check set (in-scope and out-of-scope questions).
+- **Deviation (approved):** a local Ollama backend was added next to Gemini and is the default, because Gemini's free tier may use submitted text to improve Google's products (https://aistudio.google.com/docs/terms). Gemini has not been called.
+- **Model (chosen by the owner):** `qwen3:4b-instruct`, after comparing three local models on one in-scope and one out-of-scope question about the public-domain sample. `qwen3:4b` took about 270 s per answer because it always thinks first; `gemma3:4b` took 73 s but explained degrees of freedom wrongly and did not refuse; `qwen3:4b-instruct` took 86 s, refused correctly and was mostly correct.
+- **Result:** 65 unit tests pass. Live check on the course index (3 in-scope, 2 out-of-scope questions): 12 of 12 citations point to retrieved pages, 2 of 2 out-of-scope questions got the exact refusal phrase, no in-scope question was refused. In-scope answers took 48–131 s (mean 88 s), refusals 9–29 s; 4,886 prompt and 1,348 output tokens, no cost. The answers are private, in `eval/private/step5_live_check.md`.
+- **Not tested live:** the labelled general-knowledge paragraph, which this model did not write in any run.
 
 ## Step 6 — Evaluation
 

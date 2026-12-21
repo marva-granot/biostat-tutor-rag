@@ -29,7 +29,7 @@ THINKING_LEVEL = "LOW"
 # Covers thinking tokens too: both providers count them as output.
 MAX_OUTPUT_TOKENS = 4096
 
-OLLAMA_MODEL = "qwen3:4b"
+OLLAMA_MODEL = "qwen3:4b-instruct"
 # Fixed to the loopback address so that excerpts cannot be sent to another host.
 OLLAMA_URL = "http://127.0.0.1:11434/api/chat"
 # Prompt and answer share this window. Ollama's 4096 default is too small for

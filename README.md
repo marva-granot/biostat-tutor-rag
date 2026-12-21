@@ -55,7 +55,7 @@ python -I scripts/retrieve.py ask "Why is the denominator of the sample variance
 Answer a question from the retrieved pages, with `[file, p. N]` citations that are checked against what was retrieved. The default provider is [Ollama](https://ollama.com/download), which runs the model on this machine; install it and download the model once (2.5 GB):
 
 ```sh
-ollama pull qwen3:4b
+ollama pull qwen3:4b-instruct
 python -I scripts/answer.py "Why is the denominator of the sample variance N - 1?" --chunks data/sample/chunks.jsonl --index index/sample
 ```
 
