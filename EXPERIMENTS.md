@@ -155,7 +155,7 @@ Retrieval did not change. Tokens: 13,488 prompt, 4,559 output; no cost.
 | Answers citing a page that was not retrieved | 0 of 13 | 0 of 5 |
 | In-scope answers that start with the refusal phrase | 0 of 8 | 1 of 4 |
 | Claims without a citation | 59 of 88 | 13 of 18 |
-| Correct answers (owner's manual check) | 6 of 8, the other 2 partly correct | not done yet |
+| Correct answers (owner's manual check) | 6 of 8, the other 2 partly correct | 3 of 4, the other 1 wrong |
 
 Tokens: 5,242 prompt, 756 output; no cost.
 
