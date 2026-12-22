@@ -2,7 +2,7 @@
 
 Scores come from `scripts/evaluate.py` on private questions; only totals and question types are shown here. Each score is a count out of a small total, so one question changes it a lot.
 
-## Baseline, run 1
+## Run 1 (replaced by run 2 as the baseline)
 
 - **Date:** 2026-12-21
 - **Retrieval:** `BAAI/bge-small-en-v1.5` with its query prefix, one chunk per page (long pages split), k = 5
@@ -30,23 +30,35 @@ Typical time per in-scope answer: 89 s (mean of 6). Two answers are left out bec
 - Two answers cited the right pages by their excerpt label instead of the file name. All 11 such labels matched the retrieved page.
 - **Answers are not yet reproducible.** Temperature 0 and a fixed seed were not enough: repeating one question gave different wording. Two runs right after loading the model were identical to each other, and a run with the model already loaded was not, so the result depends on what the server processed before.
 
-## Baseline, run 2 (incomplete)
+## Baseline: run 2
 
-- **Date:** 2026-12-21, same questions and settings as run 1
+- **Date:** 2026-12-21 (7 answers) and 2026-12-22 (6 answers and the repeat check), same questions and settings as run 1. Finished answers were kept in a cache between the two days.
 - **One change:** Ollama unloads the model after every answer (`keep_alive: 0`)
-- **Stopped early:** 7 of 13 questions were answered, all in-scope. The laptop went into standby during the 7th, the 8th timed out, and the run was then stopped because memory was low. The out-of-scope and general-knowledge questions and the repeat check did not run.
+- **Why it is the baseline:** the rule, fixed before the run was finished, was that run 2 replaces run 1 if both repeated questions give identical answers. Both did.
 
-| Measure (7 in-scope answers) | Result |
-|---|---|
-| Cites a gold page, in the required format | 4 of 7 |
-| Cites a gold page, any format | 6 of 7 |
-| Starts with the refusal phrase | 0 of 7 |
-| Contains the refusal phrase anywhere | 1 of 7 |
-| Claims without a citation | 59 of 83 |
+| Measure | Run 1 | Run 2 (baseline) |
+|---|---|---|
+| hit@1 / hit@3 / hit@5 (retrieval did not change) | 13 / 15 / 17 of 18 | same |
+| Cites a gold page, in the required format | 5 of 8 | 4 of 8 |
+| Cites a gold page, any format | 7 of 8 | 6 of 8 |
+| Claims without a citation | 74 of 114 | 71 of 99 |
+| In-scope answers that start with the refusal phrase | 0 of 8 | 0 of 8 |
+| In-scope answers with the refusal phrase anywhere | 1 of 8 | 1 of 8 |
+| Out-of-scope questions refused | 4 of 4 | 4 of 4 |
+| Labelled general-knowledge paragraph when asked for | 0 of 1 | 0 of 1 |
+| Repeated questions with an identical answer | not comparable | 2 of 2 |
+| Correct answers (owner's manual check) | not done | 8 of 8 |
+
+Typical time per in-scope answer: 123 s (mean of 7; one answer is left out because the laptop went into standby during it). Refusals took 32 to 42 s. Tokens: 14,722 prompt, 6,500 output; no cost.
 
 **Findings**
 
-- In run 1, every answer after the first reused about 220 prompt tokens from the model's memory. In run 2 no answer reused any.
-- Three of the 7 answers are identical to run 1 and four are worded differently. The first question started from a freshly loaded model in both runs, and its answer is identical.
-- This fits the explanation that the reused state changes the answers, but it does not prove that the fix works. The repeat check still has to run.
+- **Answers were repeatable in this check.** Two questions were generated again without the cache, after other questions had run, and both answers were identical. This supports the explanation that a model that stays loaded carries state over between prompts. Two questions do not prove it for all of them.
+- Three of the 8 in-scope answers are identical to run 1 and five are worded differently.
+- Both citation scores are one answer lower than in run 1. With 8 questions this is too small to call a real difference.
+- In any format, two answers do not cite a gold page. For one, retrieval did not find the page. For the other, the page was retrieved but the model cited a different one.
+- In run 1, every answer after the first reused about 220 prompt tokens from the model's memory. In the first 7 answers of run 2, none did.
 - Loading the model again costs 3 to 4 s per answer.
+- **The manual check counts the statistics, not every statement in the answer.** Two of the 8 answers marked correct contain another error:
+  - One wrongly says that the course does not cover the topic. Its explanation, labelled as general knowledge, is right. This is the question where retrieval missed the page.
+  - One gives the right formulas but cites the wrong document for them. The cited page was retrieved too, so the check that citations point to retrieved pages does not notice. The quoted text is on another retrieved page.
