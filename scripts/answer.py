@@ -216,6 +216,9 @@ def ollama_llm(model=OLLAMA_MODEL, post=post_ollama):
             ],
             "stream": False,
             "think": False,
+            # Unload after each answer. A model that stays loaded keeps state from
+            # earlier prompts, and then the same question can get another answer.
+            "keep_alive": 0,
             "options": {
                 "num_ctx": OLLAMA_NUM_CTX,
                 "num_predict": MAX_OUTPUT_TOKENS,

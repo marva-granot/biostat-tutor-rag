@@ -102,9 +102,10 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
   - Retrieval metrics run without the LLM on all 18 in-scope tuning questions. The slow LLM runs cover 8 of them (formula, post-hoc and code pages, one uncited-claims case, one ordinary question), 4 near-miss out-of-scope questions (statistics topics the material does not teach) and 1 general-knowledge question. The questions were fixed before any baseline result.
   - An answer's citation is correct if at least one cited page is in the question's gold page list. Claude drafted the gold pages; the owner checks and corrects them before the baseline, and they are then frozen.
   - Also measured: false refusals, the share of claims without a citation, and the labelled general-knowledge paragraph.
-  - Temperature and seed are 0. Answers are cached by a hash of the whole request and the model's digest.
+  - Citation correctness has two scores: the required `[file, p. N]` format, and any format that identifies a gold page. A second refusal score counts the refusal phrase anywhere in an in-scope answer. Both were added after seeing run 1.
+  - Temperature and seed are 0, and the model is unloaded after every answer. Answers are cached by a hash of the whole request and the model's digest.
   - The runner refuses a held-out question that repeats a tuning question, and shows how similar each one is to its closest tuning question.
-- **Status:** the runner and its tests are written (86 tests pass) and it ran end to end on the public sample. Still open: the owner's gold-page check, the held-out set, the baseline and the manual correctness check.
+- **Status:** the runner and its tests are written (89 tests pass) and it ran end to end on the public sample. The owner accepted the gold pages, and baseline run 1 is in `EXPERIMENTS.md`. Run 2, with the model unloaded after every answer, stopped after 7 of 13 questions. Still open: finishing run 2 and its repeat check, the held-out set and the manual correctness check. See `NEXT.md`.
 
 ## Step 7 — Improve
 

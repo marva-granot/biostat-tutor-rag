@@ -75,11 +75,11 @@ python -I scripts/evaluate.py answers eval/template.json --out data/sample/answe
 
 The second command reports citation correctness (at least one cited page is a gold page), false refusals, refusals of out-of-scope questions, the share of claims without a citation, and whether general knowledge is labelled. Valid citations do not prove a correct answer, so correctness is judged by hand. Answers are cached, so scoring again takes seconds.
 
-_TBD: results._
+Results are in `EXPERIMENTS.md`.
 
 ## Experiments
 
-_TBD: see `EXPERIMENTS.md`._
+Baseline and findings: `EXPERIMENTS.md`.
 
 ## Known limitations
 

@@ -137,6 +137,7 @@ class OllamaTest(unittest.TestCase):
             {"role": "user", "content": "the question"}])
         self.assertIs(payload["stream"], False)
         self.assertIs(payload["think"], False)
+        self.assertEqual(payload["keep_alive"], 0)
         self.assertEqual(payload["options"], {
             "num_ctx": answer.OLLAMA_NUM_CTX, "num_predict": answer.MAX_OUTPUT_TOKENS,
             "temperature": 0, "seed": 0})

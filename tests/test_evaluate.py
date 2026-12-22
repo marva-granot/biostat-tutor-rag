@@ -69,10 +69,12 @@ class AnswerScoreTest(unittest.TestCase):
             (question("general", "general_knowledge"), result(gk, [2])),
         ]]
         self.assertEqual(summarize(rows), {
-            "cites a gold page": (1, 3),
-            "cites a gold page, when one was retrieved": (1, 2),
+            "cites a gold page, required format": (1, 3),
+            "cites a gold page, any format": (1, 3),
+            "cites a gold page, any format, when one was retrieved": (1, 2),
             "false refusals": (1, 3),
             "false refusals, when a gold page was retrieved": (0, 2),
+            "refusal phrase anywhere in an in-scope answer": (1, 3),
             "claims without a citation": (1, 3),
             "answers citing a page that was not retrieved": (1, 6),
             "out-of-scope refusals": (1, 2),
@@ -82,6 +84,23 @@ class AnswerScoreTest(unittest.TestCase):
     def test_one_gold_citation_among_others_is_enough(self):
         r = result("Both matter [N, p. 2] [N, p. 1].", [1, 2])
         self.assertTrue(cites_gold(r, question("q")))
+
+    def test_a_page_cited_by_label_counts_only_in_the_any_format_score(self):
+        r = result("The formula is on this page [S2, p. 1].", [3, 1])
+        row = score_answer(question("q"), r)
+        self.assertFalse(row["cites_gold"])
+        self.assertTrue(row["cites_gold_any_format"])
+        self.assertEqual((row["label_citations"], row["not_retrieved"]), (1, 0))
+
+    def test_a_label_with_the_wrong_page_or_number_is_not_a_source(self):
+        for text in ("See this page [S1, p. 1].", "See this page [S9, p. 1]."):
+            row = score_answer(question("q"), result(text, [3, 1]))
+            self.assertFalse(row["cites_gold_any_format"])
+            self.assertEqual((row["label_citations"], row["not_retrieved"]), (0, 1))
+
+    def test_a_late_refusal_is_found_but_is_not_a_plain_refusal(self):
+        row = score_answer(question("q"), result(f"One could try this.\n\n{REFUSAL}.", [1]))
+        self.assertEqual((row["refusal"], row["says_missing"]), (False, True))
 
     def test_general_knowledge_needs_refusal_label_and_no_source(self):
         self.assertTrue(general_knowledge_ok(f"{REFUSAL}.\n\n{GENERAL_LABEL} It ranks data."))

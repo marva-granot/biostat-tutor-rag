@@ -2,7 +2,7 @@
 
 Usage:
   python -I scripts/evaluate.py retrieval QUESTIONS_JSON [--chunks PATH] [--index DIR]
-  python -I scripts/evaluate.py answers QUESTIONS_JSON --out ANSWERS_MD [--repeat ID]
+  python -I scripts/evaluate.py answers QUESTIONS_JSON --out ANSWERS_MD [--repeat ID ...]
                                 [--chunks PATH] [--index DIR] [--cache DIR]
   Add `--tuning TUNING_JSON` to either one for a held-out file.
 
@@ -37,6 +37,8 @@ SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“$*])")
 # Stands for a removed display formula or code block, so the text around it stays whole.
 FORMULA = "$formula$"
 SOURCE_LABEL = re.compile(r"\[S\d+\]")
+# The excerpt's label used in place of the file name: [S1, p. 24].
+LABEL_CITATION = re.compile(r"\[S(\d+), p\. ?(\d+)\]")
 
 
 # --- questions ---------------------------------------------------------------
@@ -94,10 +96,27 @@ def gold_rank(hits, question):
     return None
 
 
-def cites_gold(result, question):
-    """True if at least one cited page is in the question's gold list."""
+def label_places(result):
+    """(file stem, page) for each citation that names a retrieved page by its excerpt label."""
+    hits, places = result["hits"], []
+    for label, page in LABEL_CITATION.findall(result["answer"]):
+        if 1 <= int(label) <= len(hits):
+            places += [p for p in answer.pages_of(hits[int(label) - 1]) if p[1] == int(page)]
+    return places
+
+
+def cites_gold(result, question, any_format=False):
+    """True if at least one cited page is in the question's gold list.
+
+    Only `[file, p. N]` counts, the format the prompt asks for. With
+    `any_format`, a page cited by its excerpt label counts too, which separates
+    a wrong source from a right source in the wrong format.
+    """
     gold = {(Path(f).stem, p) for f, p in gold_pages(question)}
-    return any(place in gold for place in result["cited"] + result["invalid_citations"])
+    places = result["cited"] + result["invalid_citations"]
+    if any_format:
+        places = places + label_places(result)
+    return any(place in gold for place in places)
 
 
 def course_part(text):
@@ -184,11 +203,17 @@ def hit_counts(ranks):
 
 def score_answer(question, result):
     """The automatic checks that apply to one answered question."""
+    by_label = len(label_places(result))
     row = {"id": question["id"], "kind": question["kind"], "refusal": result["refusal"],
-           "not_retrieved": len(result["invalid_citations"]), "seconds": result["usage"]["seconds"]}
+           "label_citations": by_label,
+           "not_retrieved": len(result["invalid_citations"]) - by_label,
+           "seconds": result["usage"]["seconds"]}
     if question["kind"] == "in_scope":
         row["gold_retrieved"] = gold_rank(result["hits"], question) is not None
         row["cites_gold"] = cites_gold(result, question)
+        row["cites_gold_any_format"] = cites_gold(result, question, any_format=True)
+        # A refusal further down still tells the student that the topic is missing.
+        row["says_missing"] = answer.REFUSAL in result["answer"]
         row["claims"] = len(claims(result["answer"]))
         row["uncited"] = uncited_claims(result["answer"])
     elif question["kind"] == "general_knowledge":
@@ -207,10 +232,12 @@ def summarize(rows):
         return sum(bool(r[key]) for r in group), len(group)
 
     return {
-        "cites a gold page": count(inside, "cites_gold"),
-        "cites a gold page, when one was retrieved": count(found, "cites_gold"),
+        "cites a gold page, required format": count(inside, "cites_gold"),
+        "cites a gold page, any format": count(inside, "cites_gold_any_format"),
+        "cites a gold page, any format, when one was retrieved": count(found, "cites_gold_any_format"),
         "false refusals": count(inside, "refusal"),
         "false refusals, when a gold page was retrieved": count(found, "refusal"),
+        "refusal phrase anywhere in an in-scope answer": count(inside, "says_missing"),
         "claims without a citation": (sum(len(r["uncited"]) for r in inside),
                                       sum(r["claims"] for r in inside)),
         "answers citing a page that was not retrieved": count(rows, "not_retrieved"),
@@ -285,7 +312,8 @@ def main(argv=None):
     parser.add_argument("questions")
     parser.add_argument("--tuning", help="tuning questions; marks QUESTIONS as held-out")
     parser.add_argument("--out", help="markdown file for the answers (answers only)")
-    parser.add_argument("--repeat", help="question id to generate again without the cache")
+    parser.add_argument("--repeat", nargs="+", default=[], metavar="ID",
+                        help="question ids to generate again without the cache")
     parser.add_argument("--chunks", default="data/chunks.jsonl")
     parser.add_argument("--index", default="index")
     parser.add_argument("--cache", default="data/llm_cache")
@@ -318,8 +346,9 @@ def main(argv=None):
         return
 
     asked = [q for q in questions if q.get("llm")]
-    if args.repeat and args.repeat not in [q["id"] for q in asked]:
-        parser.error(f"--repeat: no question {args.repeat} marked for the LLM")
+    unknown = set(args.repeat) - {q["id"] for q in asked}
+    if unknown:
+        parser.error(f"--repeat: not marked for the LLM: {', '.join(sorted(unknown))}")
     try:
         post = CachedPost(answer.post_ollama, args.cache, model_digest(answer.OLLAMA_MODEL))
     except answer.LLMError as e:
@@ -349,12 +378,13 @@ def main(argv=None):
         if total:
             print(f"{name}: {n} of {total}")
     print(f"questions without an answer: {failed} of {len(asked)}")
-    if args.repeat in texts:
-        q = next(q for q in asked if q["id"] == args.repeat)
+    for q in asked:
+        if q["id"] not in args.repeat or q["id"] not in texts:
+            continue
         again = answer.answer_question(q["question"], records, matrix, encode, answer.ollama_llm())
         answer.log_usage(again["usage"])
         print(f"repeat of {q['id']} without the cache: "
-              + ("identical" if again["answer"] == texts[q["id"]] else "DIFFERENT"))
+              + ("identical" if again["answer"] == texts[q["id"]] else "DIFFERENT"), flush=True)
 
 
 if __name__ == "__main__":
