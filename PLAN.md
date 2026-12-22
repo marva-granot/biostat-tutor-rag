@@ -19,7 +19,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 | 4. Retrieval | 20 min | done |
 | 5. Answering | 20 min | done |
 | 6. Evaluation | 30 min | done |
-| 7. Improve | 25 min | in progress |
+| 7. Improve | 25 min | awaiting OK |
 | 8. Interface, README, AI_USAGE.md | 20 min | todo |
 | **Steps 1–8** | **180 min (3 h)** | |
 | **Whole project** | **about 4 h** | |
@@ -114,7 +114,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 - **How we test:** each experiment changes exactly one parameter (for example chunk size, k, hybrid search, reranking) with the seed fixed, re-runs the same evaluation and records before/after numbers. Nothing is tuned on hidden test data.
 - **Done when:** the held-out set is run once, on the final configuration only, and its numbers are logged next to the tuning-set numbers; at least 2 experiments are logged in `EXPERIMENTS.md` with parameter, hypothesis, before/after for each metric and a keep-or-revert decision; the final configuration reproduces its logged numbers on a re-run.
 - **Cut:** stop at 1 experiment, the one with the largest expected effect (for example k or chunk size).
-- **Status:** two experiments are in `EXPERIMENTS.md`: one source name per excerpt (reverted), and citing by label with the source added by the code (kept). The owner decided to run no more experiments with the language model. A full re-run with an empty cache gave 13 of 13 identical answers, so the numbers are reproduced. Still open: the manual correctness check of the kept configuration and the single held-out run.
+- **Status:** two experiments are in `EXPERIMENTS.md`: one source name per excerpt (reverted), and citing by label with the source added by the code (kept). The owner decided to run no more experiments with the language model. A full re-run with an empty cache gave 13 of 13 identical answers, so the numbers are reproduced. The owner's manual check of the kept configuration gave 6 of 8 correct and 2 partly correct. The held-out set was run once and its numbers are next to the tuning numbers. Still open: the owner's manual check of the held-out answers.
 
 ## Step 8 — Interface, README, AI_USAGE.md
 

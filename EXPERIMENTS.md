@@ -116,7 +116,7 @@ Retrieval did not change. Tokens: 14,501 prompt, 5,856 output; no cost.
 | Claims without a citation | 71 of 99 | 59 of 88 | |
 | In-scope answers that start with the refusal phrase | 0 of 8 | 0 of 8 | |
 | Labelled general-knowledge paragraph when asked for | 0 of 1 | 0 of 1 | |
-| Correct answers (owner's manual check) | 6 of 8, the other 2 partly correct | not done yet | |
+| Correct answers (owner's manual check) | 6 of 8, the other 2 partly correct | 6 of 8, the other 2 partly correct | |
 
 Retrieval did not change. Tokens: 13,488 prompt, 4,559 output; no cost.
 
@@ -127,6 +127,7 @@ Retrieval did not change. Tokens: 13,488 prompt, 4,559 output; no cost.
 **Findings**
 
 - The two answers without a gold citation are the retrieval miss, which still wrongly says that the course does not cover the topic, and `n1`, which cites only valid pages that its frozen gold list lacks.
+- The manual check found no improvement: 6 of 8 correct, as in the baseline. The two partly correct answers are the one with the retrieval miss and the one whose advice goes further than its cited pages.
 - The total was predicted correctly, but not which answers would make it up.
 - Part of the format score is now guaranteed by the code, so a higher score does not by itself mean that the model understands its sources better.
 - This is one run on 8 in-scope questions, so a difference of two answers is weak evidence.
@@ -136,3 +137,30 @@ Retrieval did not change. Tokens: 13,488 prompt, 4,559 output; no cost.
 - All 13 questions were answered again the same day with an empty cache and the same settings: 13 of 13 answers are identical word for word, so every score is the same. Tokens: 13,488 prompt, 4,559 output; no cost.
 - With the 2 of 2 repeats in the baseline, this is good evidence that unloading the model after every answer makes answers repeatable on this laptop. It was not tested on another computer or another Ollama version.
 - Repeatable does not mean more accurate: a second identical run adds no evidence about the quality of the answers.
+
+## Held-out test of the final configuration
+
+- **Date:** 2026-12-22, run once, on the configuration kept in experiment 2. Nothing is changed because of the result.
+- **Questions:** 5 written by the owner alone (4 in-scope, 1 out-of-scope); file sha256 `27b44febfaf9`. Claude saw only the totals below, not the questions or the answers.
+- **Overlap:** no question repeats a tuning question. The similarity to the closest tuning question is 0.56 to 0.63 for four of them and 0.79 for one.
+
+| Measure | Tuning | Held-out |
+|---|---|---|
+| hit@1 | 13 of 18 | 1 of 4 |
+| hit@3 | 15 of 18 | 3 of 4 |
+| hit@5 | 17 of 18 | 3 of 4 |
+| Cites a gold page, in the required format | 6 of 8 | 3 of 4 |
+| Cites a gold page, when one was retrieved | 6 of 7 | 3 of 3 |
+| Out-of-scope questions refused | 4 of 4 | 1 of 1 |
+| Answers citing a page that was not retrieved | 0 of 13 | 0 of 5 |
+| In-scope answers that start with the refusal phrase | 0 of 8 | 1 of 4 |
+| Claims without a citation | 59 of 88 | 13 of 18 |
+| Correct answers (owner's manual check) | 6 of 8, the other 2 partly correct | not done yet |
+
+Tokens: 5,242 prompt, 756 output; no cost.
+
+**Findings**
+
+- Whenever a gold page was retrieved, the answer cited one and did not start with a refusal.
+- The one in-scope refusal is the question whose gold page was not retrieved. In both sets, a retrieval miss led the model to say that the course does not cover a topic that it does cover. Better retrieval is therefore the most useful next improvement.
+- The right page came first less often than on the tuning questions (1 of 4 against 13 of 18). With 4 questions, this is too little to measure how large the difference really is.
