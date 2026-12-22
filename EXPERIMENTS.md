@@ -130,3 +130,9 @@ Retrieval did not change. Tokens: 13,488 prompt, 4,559 output; no cost.
 - The total was predicted correctly, but not which answers would make it up.
 - Part of the format score is now guaranteed by the code, so a higher score does not by itself mean that the model understands its sources better.
 - This is one run on 8 in-scope questions, so a difference of two answers is weak evidence.
+
+**Reproducibility check**
+
+- All 13 questions were answered again the same day with an empty cache and the same settings: 13 of 13 answers are identical word for word, so every score is the same. Tokens: 13,488 prompt, 4,559 output; no cost.
+- With the 2 of 2 repeats in the baseline, this is good evidence that unloading the model after every answer makes answers repeatable on this laptop. It was not tested on another computer or another Ollama version.
+- Repeatable does not mean more accurate: a second identical run adds no evidence about the quality of the answers.
