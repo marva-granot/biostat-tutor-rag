@@ -62,3 +62,35 @@ Typical time per in-scope answer: 123 s (mean of 7; one answer is left out becau
 - **Two answers are only partly correct, although their statistics are right:**
   - One wrongly says that the course does not cover the topic. Its explanation, labelled as general knowledge, is right. This is the question where retrieval missed the page.
   - One gives the right formulas but cites the wrong document for them. The cited page was retrieved too, so the check that citations point to retrieved pages does not notice. The quoted text is on another retrieved page.
+
+## Experiment 1: one source name per excerpt
+
+- **Date:** 2026-12-22. The hypothesis and the rule were written before the run.
+- **One change:** the excerpt header in the prompt goes from `[S1] [file, p. N]` to `[file, p. N]`. The rules, model, seed and retrieval stay the same.
+- **Why:** the prompt asks the model to cite the header exactly, but the header holds two names. In the baseline, 5 of 8 in-scope answers copied both, 2 merged them into `[S1, p. N]`, which loses the file name, and 1 used the file and page alone.
+- **Hypothesis:** the required format rises from 4 to 6 of 8, because the two merged answers already cite the right pages. Any format stays at 6 of 8: the other two answers fail for other reasons (a retrieval miss and a wrong document). Refusals stay at 4 of 4.
+- **Keep if** the required format reaches at least 6 of 8, any format is at least 6 of 8, refusals are 4 of 4 and the manual check finds at least 6 correct answers. Otherwise revert.
+- **Reported but not decisive:** claims without a citation, because the count can shift when bare `[S3]` labels disappear.
+
+| Measure | Baseline | Experiment 1 | Needed |
+|---|---|---|---|
+| Cites a gold page, in the required format | 4 of 8 | 4 of 8 | at least 6 |
+| Cites a gold page, any format | 6 of 8 | 4 of 8 | at least 6 |
+| Out-of-scope questions refused | 4 of 4 | 4 of 4 | 4 |
+| Answers citing a page that was not retrieved | 0 of 13 | 2 of 13 | |
+| Claims without a citation | 71 of 99 | 75 of 97 | |
+| In-scope answers that start with the refusal phrase | 0 of 8 | 0 of 8 | |
+| Labelled general-knowledge paragraph when asked for | 0 of 1 | 0 of 1 | |
+
+Retrieval did not change. Tokens: 14,501 prompt, 5,856 output; no cost.
+
+**Decision: reverted.** Both citation scores miss the rule, so the manual check could not change the outcome and was not done.
+
+**Findings**
+
+- The format problem was fixed as predicted: the two answers that had merged the names now cite the right page in the required format.
+- Two other answers lost their gold citation, which the hypothesis did not foresee:
+  - One quotes a formula and names a page of another document that was not retrieved. That is a real error.
+  - One cites only a page outside the gold list that does contain the full derivation, so the gold list is too narrow there. It stays frozen; counting this answer as right would give 5 of 8, still below the rule.
+- Another answer names a page that was not retrieved for one of its quotes, although it also cites gold pages. The baseline had no such citations.
+- A possible explanation, not tested: the short label helps the model keep track of which excerpt a statement came from.

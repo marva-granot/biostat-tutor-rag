@@ -19,7 +19,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 | 4. Retrieval | 20 min | done |
 | 5. Answering | 20 min | done |
 | 6. Evaluation | 30 min | done |
-| 7. Improve | 25 min | todo |
+| 7. Improve | 25 min | in progress |
 | 8. Interface, README, AI_USAGE.md | 20 min | todo |
 | **Steps 1–8** | **180 min (3 h)** | |
 | **Whole project** | **about 4 h** | |
