@@ -88,9 +88,45 @@ Retrieval did not change. Tokens: 14,501 prompt, 5,856 output; no cost.
 
 **Findings**
 
-- The format problem was fixed as predicted: the two answers that had merged the names now cite the right page in the required format.
+- **The prediction was wrong.** It said 6 of 8 in the required format; the result was 4 of 8.
+- The format problem itself was fixed: the two answers that had merged the names now cite the right page in the required format.
 - Two other answers lost their gold citation, which the hypothesis did not foresee:
   - One quotes a formula and names a page of another document that was not retrieved. That is a real error.
-  - One cites only a page outside the gold list that does contain the full derivation, so the gold list is too narrow there. It stays frozen; counting this answer as right would give 5 of 8, still below the rule.
+  - One (`n1`) cites only a page outside the gold list that does contain the full derivation. The frozen gold list missed a valid page. It stays frozen; counting this answer as right would give 5 of 8, still below the rule.
+- **Known limit of the gold lists:** they can miss valid pages, so a citation score can be lower than the real quality.
 - Another answer names a page that was not retrieved for one of its quotes, although it also cites gold pages. The baseline had no such citations.
 - A possible explanation, not tested: the short label helps the model keep track of which excerpt a statement came from.
+
+## Experiment 2: the model cites a label, the code adds the source
+
+- **Date:** 2026-12-22. The hypothesis and the rule were written before the run.
+- **One change:** how sources are named. The excerpt header goes from `[S1] [file, p. N]` to `[S1]`, the citation rule in the prompt asks for that label only, and the code replaces each label with `[file, p. N]`. Model, seed and retrieval stay the same, and it is compared with the baseline.
+- **Why:** in experiment 1, removing the label made the model name wrong pages. In run 1, all 11 labels merged with a page number matched the retrieved page.
+- **Hypothesis:** the required format reaches 6 of 8, because the code writes the format. The question with the retrieval miss stays wrong, and the one that credits the wrong document may stay wrong too, because the code cannot correct a wrong label.
+- **Keep if** a gold page is cited in the required format in at least 6 of 8 answers, out-of-scope refusals are 4 of 4, and no answer cites a page that was not retrieved (a label that does not exist counts as one). Otherwise revert.
+- **Reported separately:** citations with a wrong label, found by reading each cited statement against the excerpt. The code cannot fix these.
+- This is the last experiment with the language model.
+
+| Measure | Baseline | Experiment 2 | Needed |
+|---|---|---|---|
+| Cites a gold page, in the required format | 4 of 8 | 6 of 8 | at least 6 |
+| Out-of-scope questions refused | 4 of 4 | 4 of 4 | 4 |
+| Answers citing a page that was not retrieved | 0 of 13 | 0 of 13 | 0 |
+| Cites a gold page, any format | 6 of 8 | 6 of 8 | |
+| Claims without a citation | 71 of 99 | 59 of 88 | |
+| In-scope answers that start with the refusal phrase | 0 of 8 | 0 of 8 | |
+| Labelled general-knowledge paragraph when asked for | 0 of 1 | 0 of 1 | |
+| Correct answers (owner's manual check) | 6 of 8, the other 2 partly correct | not done yet | |
+
+Retrieval did not change. Tokens: 13,488 prompt, 4,559 output; no cost.
+
+**Decision: kept.** All three conditions are met, the first one with nothing to spare.
+
+**Wrong labels: 0 of 42 citations.** Claude read every citation against the page it names; the owner has not checked this. The answer that credited the wrong document in the baseline now names the right pages, which the hypothesis did not expect. In one answer, two correct labels are attached to advice that goes further than the pages do, which the automatic checks do not notice.
+
+**Findings**
+
+- The two answers without a gold citation are the retrieval miss, which still wrongly says that the course does not cover the topic, and `n1`, which cites only valid pages that its frozen gold list lacks.
+- The total was predicted correctly, but not which answers would make it up.
+- Part of the format score is now guaranteed by the code, so a higher score does not by itself mean that the model understands its sources better.
+- This is one run on 8 in-scope questions, so a difference of two answers is weak evidence.

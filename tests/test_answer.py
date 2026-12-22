@@ -23,6 +23,7 @@ from answer import (  # noqa: E402
     load_env,
     log_usage,
     make_llm,
+    name_sources,
     ollama_llm,
     post_ollama,
 )
@@ -58,9 +59,11 @@ class BuildPromptTest(unittest.TestCase):
         self.assertIn("The MAP estimator adds a prior.", self.user)
         self.assertIn("# Types of experiments", self.user)
 
-    def test_sources_are_labelled_with_file_and_page(self):
-        self.assertIn("[S1] [04 MLE, p. 16]", self.user)
-        self.assertIn("[S2] [Tirgul 2, p. 16] (the same slide is also on p. 18)", self.user)
+    def test_sources_have_only_a_label(self):
+        self.assertIn("\n\n[S1]\n# MAP", self.user)
+        self.assertIn("\n\n[S2]\n# Types of experiments", self.user)
+        self.assertNotIn("04 MLE", self.user)
+        self.assertNotIn("p. 16", self.user)
 
     def test_kind_prefix_is_not_repeated_in_the_excerpt(self):
         self.assertNotIn("Lecture: 04 MLE", self.user)
@@ -72,6 +75,20 @@ class BuildPromptTest(unittest.TestCase):
     def test_no_hits_still_gives_a_prompt(self):
         _, user = build_prompt("q", [])
         self.assertIn("(no excerpts were found)", user)
+
+
+class NameSourcesTest(unittest.TestCase):
+    def test_labels_become_file_and_page(self):
+        text, unknown = name_sources("A prior is added [S1]. Designs vary [S2].", HITS)
+        self.assertEqual(text, "A prior is added [04 MLE, p. 16]. Designs vary [Tirgul 2, p. 16].")
+        self.assertEqual(unknown, [])
+
+    def test_several_labels_in_one_bracket_become_one_bracket_each(self):
+        text, _ = name_sources("Both say so [S1, S2].", HITS)
+        self.assertEqual(text, "Both say so [04 MLE, p. 16] [Tirgul 2, p. 16].")
+
+    def test_a_label_without_an_excerpt_stays_and_is_reported(self):
+        self.assertEqual(name_sources("See [S3] and [S0].", HITS), ("See [S3] and [S0].", ["S3", "S0"]))
 
 
 class CitationTest(unittest.TestCase):
@@ -95,13 +112,14 @@ class AnswerQuestionTest(unittest.TestCase):
         texts = ["bootstrap bootstrap resampling", "anova anova groups", "mean of a sample"]
         records = [record(i + 1, f"Lecture: N\n\n{t}") for i, t in enumerate(texts)]
         matrix = KeywordEncoder()([r["text"] for r in records])
-        llm = StubLLM("Resampling is used [N, p. 1]. Not here [N, p. 9].")
+        llm = StubLLM("Resampling is used [S1]. Not here [S9], nor here [N, p. 9].")
         result = answer_question("bootstrap", records, matrix, KeywordEncoder(), llm, k=2)
         system, user = llm.calls[0]
         self.assertIn("bootstrap bootstrap resampling", user)
-        self.assertIn("[S1] [N, p. 1]", user)
+        self.assertIn("\n\n[S1]\nbootstrap", user)
+        self.assertIn("Resampling is used [N, p. 1].", result["answer"])
         self.assertEqual(result["cited"], [("N", 1)])
-        self.assertEqual(result["invalid_citations"], [("N", 9)])
+        self.assertEqual(result["invalid_citations"], [("N", 9), ("S9", None)])
         self.assertFalse(result["refusal"])
 
     def test_refusal_reply_is_flagged(self):

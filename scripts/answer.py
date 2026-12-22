@@ -5,8 +5,9 @@ Usage:  python -I scripts/answer.py "QUESTION" [--provider ollama|gemini] [--mod
 
 The default provider, Ollama, runs on this machine. `--provider gemini` sends the
 retrieved excerpts to Google and needs GEMINI_API_KEY (from the environment or
-`.env`). Every call appends its token counts to data/usage.jsonl. The answer is checked: each
-`[file, p. N]` citation must point to one of the retrieved pages.
+`.env`). Every call appends its token counts to data/usage.jsonl. The model cites excerpts by
+label, such as `[S1]`, and the code replaces each label with `[file, p. N]`. The answer is
+checked: each citation must point to one of the retrieved pages.
 """
 import argparse
 import json
@@ -51,12 +52,14 @@ Answer the student's question using only the course excerpts in the message.
 
 Rules:
 1. Teach: explain step by step, define symbols, and write formulas in LaTeX ($...$ inline, $$...$$ for display).
-2. Cite: after each statement taken from an excerpt, cite it exactly as written in its header, for example [04 Estimation theory - MLE, p. 16]. One page per bracket. Cite only pages given in the excerpts.
+2. Cite: after each statement taken from an excerpt, cite the label in its header exactly as written, for example [S2]. One label per bracket. Cite only labels given in the excerpts.
 3. If the excerpts do not contain the answer, begin your reply with exactly: "{REFUSAL}." Then you may add a short general explanation under rule 4.
 4. Anything not supported by the excerpts must go in a separate final paragraph that starts with exactly: "{GENERAL_LABEL}" Never mix general knowledge into the cited part.
 5. Do not invent excerpts, page numbers, formulas or results."""
 
 CITATION = re.compile(r"\[([^\[\]]+?), p\. ?(\d+)\]")
+# One or more excerpt labels in a bracket: [S1] or [S1, S3].
+LABELS = re.compile(r"\[(S\d+(?:\s*[,;]\s*S\d+)*)\]")
 
 
 def source_name(hit):
@@ -80,14 +83,27 @@ def build_prompt(question, hits):
     """System prompt and user message for one question and its retrieved pages."""
     parts = []
     for i, hit in enumerate(hits, 1):
-        header = f"[S{i}] [{source_name(hit)}, p. {hit['page']}]"
-        others = [p for _, p in pages_of(hit)[1:]]
-        if others:
-            header += f" (the same slide is also on p. {', '.join(map(str, others))})"
-        parts.append(f"{header}\n{strip_prefix(hit['text'])}")
+        # Only a label: a model that also sees the file name mixes up the two names.
+        parts.append(f"[S{i}]\n{strip_prefix(hit['text'])}")
     excerpts = "\n\n".join(parts) if parts else "(no excerpts were found)"
     user = f"Course excerpts:\n\n{excerpts}\n\nQuestion: {question}"
     return SYSTEM_PROMPT, user
+
+
+def name_sources(text, hits):
+    """(text with each excerpt label replaced by `[file, p. N]`, labels that match no excerpt)."""
+    unknown = []
+
+    def source(label):
+        number = int(label[1:])
+        if 1 <= number <= len(hits):
+            hit = hits[number - 1]
+            return f"[{source_name(hit)}, p. {hit['page']}]"
+        unknown.append(label)
+        return f"[{label}]"
+
+    named = LABELS.sub(lambda m: " ".join(source(x) for x in re.findall(r"S\d+", m[1])), text)
+    return named, unknown
 
 
 def check_citations(answer, hits):
@@ -112,7 +128,10 @@ def answer_question(question, records, matrix, encode, llm, k=DEFAULT_K):
     hits = search(question, records, matrix, encode, k)
     system, user = build_prompt(question, hits)
     text, usage = llm(system, user)
+    text, unknown = name_sources(text, hits)
     valid, invalid = check_citations(text, hits)
+    # A label without an excerpt is a source that was not retrieved; it has no page.
+    invalid += [(label, None) for label in unknown]
     return {
         "question": question,
         "answer": text,
@@ -294,7 +313,7 @@ def main(argv=None):
           f"thinking {thinking}; {u['seconds']} s ({u['provider']}, {u['model']})")
     if result["invalid_citations"]:
         print("WARNING: cited pages that were not retrieved: " + "; ".join(
-            f"{n} p. {p}" for n, p in result["invalid_citations"]))
+            f"{n} p. {p}" if p else n for n, p in result["invalid_citations"]))
 
 
 if __name__ == "__main__":
