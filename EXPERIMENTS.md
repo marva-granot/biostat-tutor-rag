@@ -47,7 +47,7 @@ Typical time per in-scope answer: 89 s (mean of 6). Two answers are left out bec
 | Out-of-scope questions refused | 4 of 4 | 4 of 4 |
 | Labelled general-knowledge paragraph when asked for | 0 of 1 | 0 of 1 |
 | Repeated questions with an identical answer | not comparable | 2 of 2 |
-| Correct answers (owner's manual check) | not done | 8 of 8 |
+| Correct answers (owner's manual check) | not done | 6 of 8, the other 2 partly correct |
 
 Typical time per in-scope answer: 123 s (mean of 7; one answer is left out because the laptop went into standby during it). Refusals took 32 to 42 s. Tokens: 14,722 prompt, 6,500 output; no cost.
 
@@ -59,6 +59,6 @@ Typical time per in-scope answer: 123 s (mean of 7; one answer is left out becau
 - In any format, two answers do not cite a gold page. For one, retrieval did not find the page. For the other, the page was retrieved but the model cited a different one.
 - In run 1, every answer after the first reused about 220 prompt tokens from the model's memory. In the first 7 answers of run 2, none did.
 - Loading the model again costs 3 to 4 s per answer.
-- **The manual check counts the statistics, not every statement in the answer.** Two of the 8 answers marked correct contain another error:
+- **Two answers are only partly correct, although their statistics are right:**
   - One wrongly says that the course does not cover the topic. Its explanation, labelled as general knowledge, is right. This is the question where retrieval missed the page.
   - One gives the right formulas but cites the wrong document for them. The cited page was retrieved too, so the check that citations point to retrieved pages does not notice. The quoted text is on another retrieved page.

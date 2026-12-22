@@ -18,7 +18,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
 | 3. Ingestion | 40 min + 40 min page transcription (approved extension) | done |
 | 4. Retrieval | 20 min | done |
 | 5. Answering | 20 min | done |
-| 6. Evaluation | 30 min | awaiting OK |
+| 6. Evaluation | 30 min | done |
 | 7. Improve | 25 min | todo |
 | 8. Interface, README, AI_USAGE.md | 20 min | todo |
 | **Steps 1–8** | **180 min (3 h)** | |
@@ -105,7 +105,7 @@ Private biostatistics tutor chatbot built with RAG. The goal is that the owner u
   - Citation correctness has two scores: the required `[file, p. N]` format, and any format that identifies a gold page. A second refusal score counts the refusal phrase anywhere in an in-scope answer. Both were added after seeing run 1.
   - Temperature and seed are 0, and the model is unloaded after every answer. Answers are cached by a hash of the whole request and the model's digest.
   - The runner refuses a held-out question that repeats a tuning question, and shows how similar each one is to its closest tuning question.
-- **Status:** the runner and its tests are written (89 tests pass) and the owner accepted the gold pages. Run 2, with the model unloaded after every answer, is complete and is the baseline in `EXPERIMENTS.md`; both repeated questions gave identical answers. The owner marked 8 of 8 in-scope answers correct; two of them contain another error, described in `EXPERIMENTS.md`. The held-out set (4 in-scope, 1 out-of-scope) exists, passes the format check and repeats no tuning question; it has not been run.
+- **Status:** the runner and its tests are written (89 tests pass) and the owner accepted the gold pages. Run 2, with the model unloaded after every answer, is complete and is the baseline in `EXPERIMENTS.md`; both repeated questions gave identical answers. The owner marked 6 of 8 in-scope answers correct and 2 partly correct; the reasons are in `EXPERIMENTS.md`. The held-out set (4 in-scope, 1 out-of-scope) exists, passes the format check and repeats no tuning question; it has not been run.
 
 ## Step 7 — Improve
 
